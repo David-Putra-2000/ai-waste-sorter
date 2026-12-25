@@ -1,0 +1,16 @@
+Class order (model output index): 0=Plastic, 1=Paper, 2=Food, 3=Nothing
+Images per class (train/val/test): 280/60/60
+
+Test accuracy Plastic: 0.950  (57/60)
+Test accuracy Paper: 0.967  (58/60)
+Test accuracy Food: 0.817  (49/60)
+Test accuracy Nothing: 1.000  (60/60)
+Overall test accuracy: 0.933  (224/240)
+
+Confusion matrix (rows = true, columns = predicted, order Plastic,Paper,Food,Nothing):
+  57     2     1     0   <- Plastic
+   1    58     1     0   <- Paper
+   4     5    49     2   <- Food
+   0     0     0    60   <- Nothing
+
+Web model size: 9.0 MB
