@@ -6,6 +6,10 @@ Made by Team Bin Brains (Class 6) for the Bharat AI Challenge 2026.
 
 **Try the page:** https://ai-waste-sorter-nine.vercel.app (Chrome; the AI works without the bins)
 
+## Demo video
+
+https://github.com/user-attachments/assets/2a441293-2c20-489f-a6f9-e2d8dcbdcdb9
+
 ## How it works
 
 1. The laptop camera sees the item.
