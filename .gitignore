@@ -1,0 +1,18 @@
+# Share only what is listed here
+/*
+!/.gitignore
+!/README.md
+!/arduino/
+!/web/
+!/kaggle/
+!/model-old/
+!/training-v2/
+/kaggle/*
+!/kaggle/*.py
+/model-old/*
+!/model-old/report.txt
+/training-v2/*
+!/training-v2/*.txt
+.vercel/
+.env*
+.DS_Store
