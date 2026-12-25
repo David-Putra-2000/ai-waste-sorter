@@ -1,0 +1,29 @@
+class    split  images  by source
+Plastic  train    3000  alistairking 1443, bdwaste 279, mostafaabla 587, sumn2u 691
+Plastic  val       313  alistairking 80, bdwaste 73, mostafaabla 80, sumn2u 80
+Plastic  test      517  alistairking 160, bdwaste 101, mostafaabla 138, sumn2u 118
+Paper    train    2893  alistairking 902, bdwaste 106, mostafaabla 1242, sumn2u 643
+Paper    val       240  alistairking 80, mostafaabla 80, sumn2u 80
+Paper    test      465  alistairking 160, bdwaste 15, mostafaabla 160, sumn2u 130
+Food     train    3000  alistairking 695, bdwaste 432, leaves 462, mostafaabla 679, sumn2u 37, techsash 695
+Food     val       410  alistairking 80, bdwaste 80, leaves 80, mostafaabla 80, sumn2u 10, techsash 80
+Food     test      560  alistairking 112, bdwaste 40, leaves 76, mostafaabla 160, sumn2u 12, techsash 160
+Nothing  train    3117  coco 1176, dtd 300, lfw 400, mit-indoor 1241
+Nothing  val       289  coco 80, dtd 49, lfw 80, mit-indoor 80
+Nothing  test      456  coco 160, dtd 50, lfw 86, mit-indoor 160
+hands (pasted only): train 470, val 26, test 35
+held-out people/rooms set: 1041
+
+removed Food     CLIP: does not match folder: 223
+removed Food     near-duplicate: 2003
+removed Nothing  CLIP: does not match folder: 2636
+removed Nothing  near-duplicate: 197
+removed Paper    CLIP: does not match folder: 1125
+removed Paper    near-duplicate: 1969
+removed Plastic  CLIP: does not match folder: 106
+removed Plastic  duplicate filed under two classes: 1
+removed Plastic  near-duplicate: 2492
+left after cleaning Plastic : 4860
+left after cleaning Paper   : 4081
+left after cleaning Food    : 6666
+left after cleaning Nothing : 8232

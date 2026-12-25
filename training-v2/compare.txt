@@ -1,0 +1,215 @@
+== old on clean (1998 images)
+                                      n  correct  right lid  WRONG lid   no lid
+all                                1998    66.6%      43.7%       7.4%    48.8%
+Plastic                             517    94.4%      82.4%       0.8%    16.8%
+Paper                               465    72.9%      54.0%       5.2%    40.9%
+Food                                560    57.1%      35.2%       3.0%    61.8%
+Nothing                             456    40.4%       0.0%      22.6%    77.4%
+alistairking / Plastic              160    91.2%      78.1%       1.9%    20.0%
+alistairking / Paper                160    90.0%      75.6%       1.9%    22.5%
+alistairking / Food                 112    75.9%      57.1%       7.1%    35.7%
+bdwaste / Plastic                   101    98.0%      89.1%       0.0%    10.9%
+bdwaste / Paper                      15    13.3%       0.0%      20.0%    80.0%
+bdwaste / Food                       40    42.5%      10.0%       0.0%    90.0%
+coco / Nothing                      160    48.8%       0.0%       9.4%    90.6%
+dtd / Nothing                        50    96.0%       0.0%       0.0%   100.0%
+leaves / Food                        76    23.7%       5.3%       0.0%    94.7%
+lfw / Nothing                        86     3.5%       0.0%      47.7%    52.3%
+mit-indoor / Nothing                160    34.4%       0.0%      29.4%    70.6%
+mostafaabla / Plastic               138    94.2%      80.4%       0.0%    19.6%
+mostafaabla / Paper                 160    71.2%      51.2%       3.1%    45.6%
+mostafaabla / Food                  160    70.6%      45.0%       0.6%    54.4%
+sumn2u / Plastic                    118    95.8%      84.7%       0.8%    14.4%
+sumn2u / Paper                      130    60.8%      36.9%      10.0%    53.1%
+sumn2u / Food                        12    41.7%      16.7%       0.0%    83.3%
+techsash / Food                     160    51.2%      31.9%       5.0%    63.1%
+confusion (rows true, columns predicted: Plastic,Paper,Food,Nothing)
+   488    13     9     7   <- Plastic
+    51   339    20    55   <- Paper
+    79    20   320   141   <- Food
+    44   225     3   184   <- Nothing
+
+== old on webcam (556 images)
+                                      n  correct  right lid  WRONG lid   no lid
+all                                 556    47.1%      17.1%      12.1%    70.9%
+Plastic                             111    59.5%      33.3%       9.9%    56.8%
+Paper                                78    82.1%      59.0%       3.8%    37.2%
+Food                                117    21.4%      10.3%       8.5%    81.2%
+Nothing                             250    42.8%       0.0%      17.2%    82.8%
+alistairking / Plastic               69    65.2%      37.7%       5.8%    56.5%
+alistairking / Paper                 47    91.5%      68.1%       0.0%    31.9%
+alistairking / Food                  18    22.2%       5.6%      16.7%    77.8%
+coco / Nothing                       82    46.3%       0.0%       7.3%    92.7%
+dtd / Nothing                        30    96.7%       0.0%       0.0%   100.0%
+leaves / Food                        65    13.8%       4.6%       9.2%    86.2%
+lfw / Nothing                        51    25.5%       0.0%      31.4%    68.6%
+mit-indoor / Nothing                 87    31.0%       0.0%      24.1%    75.9%
+mostafaabla / Plastic                29    44.8%      20.7%      20.7%    58.6%
+mostafaabla / Paper                  10   100.0%      90.0%       0.0%    10.0%
+mostafaabla / Food                   14    50.0%      28.6%       0.0%    71.4%
+sumn2u / Plastic                     13    61.5%      38.5%       7.7%    53.8%
+sumn2u / Paper                       21    52.4%      23.8%      14.3%    61.9%
+sumn2u / Food                         1   100.0%     100.0%       0.0%     0.0%
+techsash / Food                      19    21.1%      15.8%       5.3%    78.9%
+confusion (rows true, columns predicted: Plastic,Paper,Food,Nothing)
+    66    29     4    12   <- Plastic
+     8    64     2     4   <- Paper
+    25    30    25    37   <- Food
+    16   124     3   107   <- Nothing
+
+== old on people_rooms (1041 images)
+                                      n  correct  right lid  WRONG lid   no lid
+all                                1041    34.5%       0.0%      21.8%    78.2%
+Nothing                            1041    34.5%       0.0%      21.8%    78.2%
+coco / Nothing                      455    46.8%       0.0%      10.1%    89.9%
+lfw / Nothing                        86     3.5%       0.0%      47.7%    52.3%
+mit-indoor / Nothing                500    28.6%       0.0%      28.0%    72.0%
+confusion (rows true, columns predicted: Plastic,Paper,Food,Nothing)
+     0     0     0     0   <- Plastic
+     0     0     0     0   <- Paper
+     0     0     0     0   <- Food
+   118   557     7   359   <- Nothing
+
+== b0 on clean (1998 images)
+                                      n  correct  right lid  WRONG lid   no lid
+all                                1998    96.0%      70.8%       1.0%    28.3%
+Plastic                             517    97.3%      94.0%       1.2%     4.8%
+Paper                               465    95.7%      90.5%       1.5%     8.0%
+Food                                560    94.6%      90.5%       0.5%     8.9%
+Nothing                             456    96.7%       0.0%       0.7%    99.3%
+alistairking / Plastic              160    96.2%      92.5%       1.9%     5.6%
+alistairking / Paper                160    95.0%      88.8%       1.2%    10.0%
+alistairking / Food                 112    84.8%      78.6%       0.9%    20.5%
+bdwaste / Plastic                   101   100.0%     100.0%       0.0%     0.0%
+bdwaste / Paper                      15   100.0%     100.0%       0.0%     0.0%
+bdwaste / Food                       40   100.0%     100.0%       0.0%     0.0%
+coco / Nothing                      160    98.1%       0.0%       0.0%   100.0%
+dtd / Nothing                        50    90.0%       0.0%       4.0%    96.0%
+leaves / Food                        76   100.0%     100.0%       0.0%     0.0%
+lfw / Nothing                        86   100.0%       0.0%       0.0%   100.0%
+mit-indoor / Nothing                160    95.6%       0.0%       0.6%    99.4%
+mostafaabla / Plastic               138    97.1%      92.8%       1.4%     5.8%
+mostafaabla / Paper                 160    96.2%      94.4%       1.2%     4.4%
+mostafaabla / Food                  160    98.8%      97.5%       0.6%     1.9%
+sumn2u / Plastic                    118    96.6%      92.4%       0.8%     6.8%
+sumn2u / Paper                      130    95.4%      86.9%       2.3%    10.8%
+sumn2u / Food                        12    91.7%      83.3%       0.0%    16.7%
+techsash / Food                     160    93.8%      85.6%       0.6%    13.8%
+confusion (rows true, columns predicted: Plastic,Paper,Food,Nothing)
+   503     9     5     0   <- Plastic
+     9   445    10     1   <- Paper
+     8    15   530     7   <- Food
+     3     7     5   441   <- Nothing
+
+== b0 on webcam (556 images)
+                                      n  correct  right lid  WRONG lid   no lid
+all                                 556    93.5%      42.6%       1.3%    56.1%
+Plastic                             111    85.6%      73.9%       2.7%    23.4%
+Paper                                78    94.9%      76.9%       1.3%    21.8%
+Food                                117    90.6%      81.2%       1.7%    17.1%
+Nothing                             250    98.0%       0.0%       0.4%    99.6%
+alistairking / Plastic               69    88.4%      78.3%       2.9%    18.8%
+alistairking / Paper                 47    97.9%      83.0%       0.0%    17.0%
+alistairking / Food                  18    55.6%      38.9%       5.6%    55.6%
+coco / Nothing                       82    97.6%       0.0%       1.2%    98.8%
+dtd / Nothing                        30    96.7%       0.0%       0.0%   100.0%
+leaves / Food                        65   100.0%      95.4%       0.0%     4.6%
+lfw / Nothing                        51   100.0%       0.0%       0.0%   100.0%
+mit-indoor / Nothing                 87    97.7%       0.0%       0.0%   100.0%
+mostafaabla / Plastic                29    75.9%      58.6%       3.4%    37.9%
+mostafaabla / Paper                  10   100.0%     100.0%       0.0%     0.0%
+mostafaabla / Food                   14   100.0%      92.9%       0.0%     7.1%
+sumn2u / Plastic                     13    92.3%      84.6%       0.0%    15.4%
+sumn2u / Paper                       21    85.7%      52.4%       4.8%    42.9%
+sumn2u / Food                         1   100.0%     100.0%       0.0%     0.0%
+techsash / Food                      19    84.2%      63.2%       5.3%    31.6%
+confusion (rows true, columns predicted: Plastic,Paper,Food,Nothing)
+    95     8     3     5   <- Plastic
+     2    74     1     1   <- Paper
+     6     4   106     1   <- Food
+     1     3     1   245   <- Nothing
+
+== b0 on people_rooms (1041 images)
+                                      n  correct  right lid  WRONG lid   no lid
+all                                1041    97.4%       0.0%       0.4%    99.6%
+Nothing                            1041    97.4%       0.0%       0.4%    99.6%
+coco / Nothing                      455    97.1%       0.0%       0.7%    99.3%
+lfw / Nothing                        86   100.0%       0.0%       0.0%   100.0%
+mit-indoor / Nothing                500    97.2%       0.0%       0.2%    99.8%
+confusion (rows true, columns predicted: Plastic,Paper,Food,Nothing)
+     0     0     0     0   <- Plastic
+     0     0     0     0   <- Paper
+     0     0     0     0   <- Food
+     7    14     6  1014   <- Nothing
+
+== s on clean (1998 images)
+                                      n  correct  right lid  WRONG lid   no lid
+all                                1998    96.7%      72.3%       1.1%    26.6%
+Plastic                             517    97.3%      96.3%       1.0%     2.7%
+Paper                               465    95.3%      90.8%       1.3%     8.0%
+Food                                560    96.8%      93.8%       1.2%     5.0%
+Nothing                             456    97.6%       0.0%       0.9%    99.1%
+alistairking / Plastic              160    96.2%      96.2%       1.2%     2.5%
+alistairking / Paper                160    94.4%      88.8%       1.9%     9.4%
+alistairking / Food                 112    92.0%      81.2%       4.5%    14.3%
+bdwaste / Plastic                   101   100.0%     100.0%       0.0%     0.0%
+bdwaste / Paper                      15   100.0%     100.0%       0.0%     0.0%
+bdwaste / Food                       40   100.0%     100.0%       0.0%     0.0%
+coco / Nothing                      160    98.8%       0.0%       0.0%   100.0%
+dtd / Nothing                        50    86.0%       0.0%       8.0%    92.0%
+leaves / Food                        76   100.0%     100.0%       0.0%     0.0%
+lfw / Nothing                        86   100.0%       0.0%       0.0%   100.0%
+mit-indoor / Nothing                160    98.8%       0.0%       0.0%   100.0%
+mostafaabla / Plastic               138    97.8%      94.9%       1.4%     3.6%
+mostafaabla / Paper                 160    95.6%      93.1%       1.2%     5.6%
+mostafaabla / Food                  160    99.4%      98.1%       0.6%     1.2%
+sumn2u / Plastic                    118    95.8%      94.9%       0.8%     4.2%
+sumn2u / Paper                      130    95.4%      89.2%       0.8%    10.0%
+sumn2u / Food                        12    91.7%      91.7%       0.0%     8.3%
+techsash / Food                     160    95.6%      93.8%       0.6%     5.6%
+confusion (rows true, columns predicted: Plastic,Paper,Food,Nothing)
+   503     8     5     1   <- Plastic
+    10   443     9     3   <- Paper
+     9     6   542     3   <- Food
+     3     4     4   445   <- Nothing
+
+== s on webcam (556 images)
+                                      n  correct  right lid  WRONG lid   no lid
+all                                 556    94.8%      46.4%       2.0%    51.6%
+Plastic                             111    93.7%      82.9%       1.8%    15.3%
+Paper                                78    85.9%      80.8%       5.1%    14.1%
+Food                                117    92.3%      88.0%       4.3%     7.7%
+Nothing                             250    99.2%       0.0%       0.0%   100.0%
+alistairking / Plastic               69    98.6%      87.0%       1.4%    11.6%
+alistairking / Paper                 47    93.6%      89.4%       2.1%     8.5%
+alistairking / Food                  18    66.7%      61.1%      16.7%    22.2%
+coco / Nothing                       82    98.8%       0.0%       0.0%   100.0%
+dtd / Nothing                        30    96.7%       0.0%       0.0%   100.0%
+leaves / Food                        65   100.0%     100.0%       0.0%     0.0%
+lfw / Nothing                        51   100.0%       0.0%       0.0%   100.0%
+mit-indoor / Nothing                 87   100.0%       0.0%       0.0%   100.0%
+mostafaabla / Plastic                29    79.3%      69.0%       3.4%    27.6%
+mostafaabla / Paper                  10   100.0%     100.0%       0.0%     0.0%
+mostafaabla / Food                   14   100.0%     100.0%       0.0%     0.0%
+sumn2u / Plastic                     13   100.0%      92.3%       0.0%     7.7%
+sumn2u / Paper                       21    61.9%      52.4%      14.3%    33.3%
+sumn2u / Food                         1   100.0%     100.0%       0.0%     0.0%
+techsash / Food                      19    84.2%      63.2%      10.5%    26.3%
+confusion (rows true, columns predicted: Plastic,Paper,Food,Nothing)
+   104     1     3     3   <- Plastic
+     4    67     6     1   <- Paper
+     5     3   108     1   <- Food
+     1     0     1   248   <- Nothing
+
+== s on people_rooms (1041 images)
+                                      n  correct  right lid  WRONG lid   no lid
+all                                1041    99.2%       0.0%       0.0%   100.0%
+Nothing                            1041    99.2%       0.0%       0.0%   100.0%
+coco / Nothing                      455    98.9%       0.0%       0.0%   100.0%
+lfw / Nothing                        86   100.0%       0.0%       0.0%   100.0%
+mit-indoor / Nothing                500    99.4%       0.0%       0.0%   100.0%
+confusion (rows true, columns predicted: Plastic,Paper,Food,Nothing)
+     0     0     0     0   <- Plastic
+     0     0     0     0   <- Paper
+     0     0     0     0   <- Food
+     3     1     4  1033   <- Nothing
