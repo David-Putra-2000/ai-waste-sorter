@@ -1,0 +1,51 @@
+candidates 35387, readable 35387, old train/val files 1360, near-copies of them in other files 1514
+duplicate groups with >1 image: 4842, largest group 534, images in mixed-class groups 2
+
+source         folder                         cand   kept (CLIP threshold, before dedupe)
+bdwaste        bd banana peel                  123    123
+bdwaste        bd bottle                       131    131
+bdwaste        bd chips packet                 127    127
+bdwaste        bd egg shell                    131    131
+bdwaste        bd lemon peel                   125    125
+bdwaste        bd mango peel                   121    121
+bdwaste        bd paper                        124    124
+bdwaste        bd plastic                      119    119
+bdwaste        bd polythene                    120    120
+bdwaste        bd potato peel                  130    129
+bdwaste        bd rice                         127    127
+bdwaste        bd shell of malta               126    126
+bdwaste        bd sugarcane husk               125    125
+mostafaabla    biological                      985    984
+sumn2u         biological                      699    698
+mostafaabla    cardboard                       891    869
+sumn2u         cardboard                      1411    894
+alistairking   cardboard_boxes                 500    486
+alistairking   cardboard_packaging             500    498
+coco           coco people                    4000   2033
+coco           coco rooms                     1200   1053
+alistairking   coffee_grounds                  500    495
+alistairking   disposable_plastic_cutlery      500    498
+alistairking   eggshells                       500    499
+lfw            faces                           600    589
+alistairking   food_waste                      500    495
+11k-hands      hands                           700    700
+mit-indoor     indoor scenes                  4320   4174
+leaves         leaf                            700    700
+alistairking   magazines                       500    497
+alistairking   newspaper                       500    359
+alistairking   office_paper                    500    314
+techsash       organic                        3500   3301
+mostafaabla    paper                          1050   1000
+sumn2u         paper                          1336   1283
+mostafaabla    plastic                         865    862
+sumn2u         plastic                        1597   1589
+alistairking   plastic_cup_lids                500    490
+alistairking   plastic_detergent_bottles       500    499
+alistairking   plastic_food_containers         500    497
+alistairking   plastic_shopping_bags           500    496
+alistairking   plastic_soda_bottles            500    461
+alistairking   plastic_straws                  500    484
+alistairking   plastic_trash_bags              500    495
+alistairking   plastic_water_bottles           500    485
+alistairking   tea_bags                        500    490
+dtd            textures                        904    538
