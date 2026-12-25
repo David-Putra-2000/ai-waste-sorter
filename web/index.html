@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Waste Sorter</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f2,#0f1510);--card:light-dark(#fff,#18211a);--ink:light-dark(#14201a,#e8efe9);--muted:light-dark(#5b6b60,#9aab9f);--line:light-dark(#d9e2db,#2a372d);--accent:#1f8a4c;--warn:#d9480f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:12px 16px 40px}
+h1{font-size:22px;margin:4px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+button,select,input{font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--line);padding:10px 12px;background:var(--card);color:var(--ink);min-height:44px}
+button{cursor:pointer;font-weight:600}
+button.go{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>input{flex:1 1 220px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#cam{position:relative;display:grid;place-items:center;aspect-ratio:1;background:#000;border-radius:12px;overflow:hidden;color:#bbb}
+#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cam .box{position:absolute;border:3px solid #fff;border-radius:6px;box-shadow:0 0 0 2px #0009}
+#guess{font-size:26px;font-weight:700;margin:10px 0 4px}
+.meter{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+#ask{border:2px solid var(--warn)}
+#ask[hidden]{display:none}
+#ask p{margin:0 0 10px;font-weight:600}
+#ask .row button{flex:1 1 120px;font-size:18px}
+#askBtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+#askText{font-size:22px}
+kbd{font:13px ui-monospace,monospace;border:1px solid currentColor;border-radius:5px;padding:0 6px;margin-left:4px;white-space:nowrap}
+#status{font-weight:600;margin-top:8px;min-height:1.45em}
+#hint{color:var(--warn);font-weight:600;min-height:1.45em}
+button.small{font-size:13px;min-height:32px;padding:4px 10px}
+#camPick{flex:1 1 140px;min-height:32px;padding:4px 10px;font-size:13px}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bin{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.bin b{display:block;font-size:30px}
+.bin{border-top:6px solid var(--c)}
+.bin.plastic{--c:light-dark(#1b3a8f,#2f55c4)}
+.bin.paper{--c:light-dark(#74c0fc,#99d4ff)}
+.bin.food{--c:#2f9e44}
+.bin small{display:block;color:var(--muted);font-size:13px;min-height:1.45em}
+.bin .meter i{background:var(--c)}
+.bin.full{border-color:var(--warn);border-top-color:var(--c)}
+.bin.full .meter i{background:var(--warn)}
+.bin .meter{margin-top:8px}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+#log{font-size:13px;color:var(--muted);min-height:1.4em}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+@media(min-width:900px){
+  main{max-width:1200px;padding-bottom:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto 1fr;column-gap:16px;align-items:start}
+  header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+  #view{grid-column:1;grid-row:2/span 3}
+  #setup,#ask,#score{grid-column:2}
+  #cam{width:min(100%,max(240px,100vh - 300px));margin:0 auto}   /* stays square, so the box lines up */
+  #ask{border-width:4px}
+  #askText{font-size:26px}
+}
+@media(min-width:900px) and (max-height:700px){   /* laptop browser with its toolbars: keep everything on one screen */
+  .card{padding:10px;margin-bottom:8px}
+  .bin{padding:6px}
+  .bin b{font-size:24px;line-height:1.2}
+  #ask .row button,#score button{min-height:36px;padding:4px 10px}
+  #score button{font-size:14px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>AI Waste Sorter</h1>
+<div class="chips"><span class="chip" id="cModel">AI model</span><span class="chip" id="cCam">Camera</span><span class="chip" id="cBt">Bluetooth</span></div>
+</header>
+
+<details class="card" id="setup" open>
+  <summary><b>Setup</b></summary>
+  <p class="note">1. The AI model loads by itself. To use a Teachable Machine model instead, paste its link and click Load (leave it empty for the built-in model). Classes must be named Plastic, Paper, Food and Nothing.</p>
+  <div class="row"><input id="modelUrl" type="url" placeholder="Empty = built-in model, or https://teachablemachine.withgoogle.com/models/..." aria-label="Model link"><button id="loadBtn">Load</button></div>
+  <p class="note">2. Connect to the bin. Pick the device called HMSoft, BT05 or similar.</p>
+  <div class="row"><button id="btBtn" class="go">Connect Bluetooth</button>
+    <select id="lang" aria-label="Voice language"><option value="en">English voice</option><option value="hi">Hindi voice</option><option value="off">Voice off</option></select></div>
+  <p class="note">3. Start the camera with nothing in front of it. Then hold an item inside the white box.</p>
+  <div class="row"><button id="camBtn" class="go">Start camera</button></div>
+</details>
+
+<section class="card" id="view">
+  <div id="cam">Camera off</div>
+  <div id="guess">—</div>
+  <div class="meter"><i id="conf"></i></div>
+  <div id="status"></div>
+  <div id="hint"></div>
+  <div class="row"><button id="askMe" class="small go">Ask me <kbd>Space</kbd></button><select id="camPick" aria-label="Camera" hidden></select><button id="emptyView" class="small">Reset empty view</button></div>
+  <div id="log"></div>
+</section>
+
+<section class="card" id="ask" hidden>
+  <p id="askText">What's this?</p>
+  <div class="row" id="askBtns"></div>
+  <div class="row" style="margin-top:8px"><button id="askNo">None of these <kbd>0</kbd></button></div>
+</section>
+
+<section class="card" id="score">
+  <div class="row" style="justify-content:space-between"><b>Today's sorting</b><span id="total" class="note" style="margin:0"></span></div>
+  <div class="bins" id="bins" style="margin-top:10px"></div>
+  <div class="row" style="margin-top:10px">
+    <button data-lid="1">Test lid 1</button><button data-lid="2">Test lid 2</button><button data-lid="3">Test lid 3</button>
+    <button id="depthBtn">Bins are empty now</button>
+    <button id="resetBtn">Reset counts</button>
+  </div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script>
+{
+// ---------- Settings you can tune ----------
+const SURE = 0.85;        // act when the AI is at least this sure...
+const HOLD_MS = 1000;     // ...on average over this long, so one shaky frame does not matter
+const MAYBE = 0.50;       // between MAYBE and SURE for ASK_MS -> ask the person
+const ASK_MS = 1500;
+const COOLDOWN_MS = 4000; // pause after a lid opens (lid stays open 3 s)
+const FULL_PCT = 70;      // warn when a bin is this full
+const STUCK_MS = 5000;    // something in the box this long and still no decision -> ask "What's this?"
+const ASK_TIMEOUT_MS = 10000;   // close an unanswered question after this long
+const QUIET_MS = 15000;   // after a lid, "None" or no answer: longest wait before asking again (an empty box ends it sooner)
+const BOX = 0.7;          // the AI looks at this much of the camera's centre square
+const DIFF = 8;           // box differs from the empty view by more than this on average (grey 0-255) -> something is there
+const CELL_DIFF = 20;     // ...or a small part differs clearly: by more than this
+const CELL_SHARE = 0.05;  //    in at least this share of the box
+const STILL_DIFF = 3;     // view changes less than this -> it is not moving
+const STILL_MS = 10000;   // different but not moving this long -> treat it as the new empty view
+const EMPTY_MS = 500;     // box must look empty this long to count as empty
+const BLUR = 60;          // sharpness below this -> show the "too blurry" hint
+const DEPTH_MM = {plastic:110, paper:110, food:130};   // sensor to bottom of empty bin ("Bins are empty now" overrides)
+// -------------------------------------------
+const LEARN_MS = 1500;    // wait before remembering the empty view
+const BLEND_MS = 5000;    // how slowly the empty view follows small light changes
+const STALE_MS = 8000;    // no sensor line for this long -> "No reading"
+
+const BINS = [
+  {key:'plastic', lid:1, en:'Plastic',    hi:'प्लास्टिक'},
+  {key:'paper',   lid:2, en:'Paper',      hi:'कागज़'},
+  {key:'food',    lid:3, en:'Food waste', hi:'खाने का कचरा'},
+];
+const SAY = {
+  en:{ put:(b)=>`${b.en}! Bin ${b.lid}.`, ask:(a,b)=>`I'm not sure. Is it ${a.en} or ${b.en}?`, full:(b)=>`The ${b.en} bin is almost full.`, what:"What's this?" },
+  hi:{ put:(b)=>`${b.hi}! डिब्बा ${b.lid}।`, ask:(a,b)=>`मुझे पक्का नहीं पता। यह ${a.hi} है या ${b.hi}?`, full:(b)=>`${b.hi} वाला डिब्बा लगभग भर गया है।`, what:'यह क्या है?' },
+};
+
+const $ = (id)=>document.getElementById(id);
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} },
+};
+
+let model=null, labels=[], imgSize=224, norm11=false, video=null, ch=null, rxBuf='';   // norm11: Teachable Machine models want pixels in -1..1
+// Saved numbers, with anything broken replaced by the default.
+const load=(key,defs,ok)=>{ const v=store.get(key,null); return Object.fromEntries(Object.entries(defs).map(([k,d])=>[k, ok(v?.[k]) ? v[k] : d])); };
+let counts = load('ws.counts', {plastic:0,paper:0,food:0}, (n)=>Number.isInteger(n) && n>=0);
+let depth = load('ws.depth', DEPTH_MM, (n)=>Number.isFinite(n) && n>0);
+let hist = {plastic:[],paper:[],food:[]}, misses = {plastic:0,paper:0,food:0}, lastLine=-STALE_MS, staleTimer=0;
+let wasFull = {}, warned = {};
+let empty=null, prevEmpty=null, emptyAt=0, still=null, stillSince=0, seenSince=0, goneSince=0, lastLook=0;   // the box watcher
+let quietUntil=0, asked=false;    // asked = a question has been open since the view last moved
+let noAuto=false, absorbed=false;   // after "None of these": no automatic lid; absorbed = that item became part of the empty view
+let cand=null, candSince=0, sureSince=0, busyUntil=0, asking=false, askSince=0, wakeLock=null;
+
+const log = (t)=>{ $('log').textContent = t; };
+const chip = (id,on)=>$(id).classList.toggle('on',on);
+const binFor = (name)=>BINS.find(b=>name.toLowerCase().startsWith(b.key)) || null;
+
+function speak(text){
+  const lang=$('lang').value;
+  if(lang==='off' || !('speechSynthesis' in window)) return;
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang = lang==='hi' ? 'hi-IN' : 'en-IN';
+  const voices=speechSynthesis.getVoices(), norm=(x)=>x.lang.replace('_','-');
+  const v=voices.find(x=>norm(x)===u.lang) || voices.find(x=>norm(x).startsWith(u.lang.slice(0,2)));
+  if(v) u.voice=v;
+  speechSynthesis.speak(u);   // queued, so a warning doesn't cut off the bin announcement
+}
+const phrase = ()=>SAY[$('lang').value]||SAY.en;
+
+// Middle of the last 3 good readings in mm, so something falling past the sensor changes nothing. null = no reading.
+function reading(k){
+  if(misses[k]>=3 || performance.now()-lastLine>=STALE_MS) return null;
+  const s=[...hist[k]].sort((a,b)=>a-b);
+  return s.length ? s[s.length>>1] : null;
+}
+const pctOf = (k,mm)=>Math.max(0,Math.min(100,Math.round((depth[k]-mm)/depth[k]*100)));
+
+function renderBins(){
+  $('bins').innerHTML = BINS.map(b=>{
+    const mm = ch ? reading(b.key) : null, pct = mm==null ? null : pctOf(b.key,mm);
+    const full = !!ch && (pct==null ? !!wasFull[b.key] : pct>=FULL_PCT);   // too close to measure? a full bin stays full
+    return `<div class="bin ${b.key}${full?' full':''}"><small>Bin ${b.lid}</small><div>${b.en}</div><b>${counts[b.key]|0}</b>`+
+      `<div class="meter" title="How full"><i style="width:${pct??(full?100:0)}%"></i></div>`+
+      `<small>${full?'Almost full!':pct==null?'':pct+'% full'}</small>`+
+      `<small>${!ch?'Not connected':mm==null?'No reading':Math.round(mm/10)+' cm to the top item'}</small></div>`;
+  }).join('');
+  const t=BINS.reduce((s,b)=>s+(counts[b.key]|0),0);
+  $('total').textContent = `${t} item${t===1?'':'s'} sorted`;
+}
+
+// Returns true only if the command really went out to the bin.
+async function sendLid(lid){
+  if(!ch){ log('Bluetooth not connected: lid '+lid+' did not open. Click Connect Bluetooth.'); $('setup').open=true; return false; }
+  const data=new TextEncoder().encode(String(lid));
+  try{ ch.writeValueWithoutResponse ? await ch.writeValueWithoutResponse(data) : await ch.writeValue(data); return true; }
+  catch(e){ log('Could not send to the bin: '+e.message); return false; }
+}
+
+// No new question until the box is empty again (or QUIET_MS passes).
+function hush(now){ quietUntil = now+QUIET_MS; }
+
+async function act(bin){
+  closeAsk(); cand=null; sureSince=0; recent=[]; noAuto=absorbed=false;
+  busyUntil = performance.now()+COOLDOWN_MS;
+  if(!(await sendLid(bin.lid))){ busyUntil = performance.now()+2000; seenSince=0; return; }   // don't count a lid that never opened
+  hush(performance.now());
+  counts[bin.key]=(counts[bin.key]|0)+1; store.set('ws.counts',counts); renderBins();
+  speak(phrase().put(bin));
+  log(`${bin.en} → bin ${bin.lid}`);
+}
+
+function openAsk(a,b){   // no a, b = "What's this?"
+  asking=true; asked=true; askSince=performance.now();   // asked is set here too: an answer can beat the next frame
+  $('askText').textContent = a ? `I'm not sure. Is it ${a.en} or ${b.en}?` : "What's this?";
+  $('ask').hidden=false;
+  speak(a ? phrase().ask(a,b) : phrase().what);
+}
+function closeAsk(){ asking=false; cand=null; sureSince=0; $('ask').hidden=true; }
+function none(){ const now=performance.now(); closeAsk(); busyUntil=now+2000; hush(now); noAuto=true; absorbed=false; }
+
+let recent=[];   // the AI's scores from the last HOLD_MS
+// Average score for one bin over the last HOLD_MS, or 0 while there is not that much to look at yet.
+function average(name, preds, now){
+  if(recent.length && now-recent.at(-1).t>10000) recent=[];   // the laptop slept; even a very slow device needs only about 5 s a frame
+  recent.push({t:now, p:Object.fromEntries(preds.map(x=>[x.className,x.probability]))});
+  while(recent.length>1 && recent[1].t<=now-HOLD_MS) recent.shift();
+  return now-recent[0].t>=HOLD_MS ? recent.reduce((s,x)=>s+x.p[name],0)/recent.length : 0;
+}
+
+function onPredictions(preds, now){   // preds is empty when there is no guess (AI failed)
+  preds.sort((x,y)=>y.probability-x.probability);
+  const top=preds[0], bin=top ? binFor(top.className) : null;
+  $('guess').textContent = bin ? `${bin.en} (${Math.round(top.probability*100)}%)` : top ? 'Nothing' : '—';
+  $('conf').style.width = (bin?top.probability*100:0)+'%';
+  if(asking && now-askSince>=ASK_TIMEOUT_MS){ closeAsk(); busyUntil=now+1000; hush(now); }
+  // "None of these" ends when the box is really empty: it looks empty AND the AI sees no bin (a faint item may not show up).
+  if(noAuto && !absorbed && goneSince && now-goneSince>=EMPTY_MS && !(bin && top.probability>=MAYBE)) noAuto=false;
+  if(!top || asking || noAuto || now<busyUntil) recent=[];
+  if(asking || now<busyUntil) return;
+  const avg = top && !noAuto ? average(top.className, preds, now) : 0;   // a rejected item's scores never count
+  const quiet = now<quietUntil;
+  // One candidate = same bin, at least MAYBE sure. Dips just under SURE don't restart it.
+  if(!bin || top.probability<MAYBE){ cand=null; sureSince=0; }
+  else {
+    if(cand!==bin.key){ cand=bin.key; candSince=now; sureSince=0; }
+    if(avg>=SURE && !noAuto){ act(bin); return; }
+    if(top.probability>=SURE){
+      if(!noAuto && !sureSince) sureSince=now;
+    } else {
+      sureSince=0;
+      if(now-candSince>=ASK_MS && seenSince && !quiet){
+        const two=preds.map(p=>binFor(p.className)).filter(Boolean).slice(0,2);
+        if(two.length===2) openAsk(two[0],two[1]);
+      }
+    }
+  }
+  // Never wait forever: whatever the AI says, ask after STUCK_MS. A sure guess about to act gets a little longer,
+  // but two sure guesses swapping back and forth must not put it off for good.
+  if(!asking && !quiet && seenSince && now-seenSince>=STUCK_MS && (!sureSince || now-seenSince>=STUCK_MS+2*HOLD_MS)) openAsk();
+}
+
+// The box region of the camera frame as n x n grey pixels (n <= 96).
+const pad = Object.assign(document.createElement('canvas'),{width:96,height:96}).getContext('2d',{willReadFrequently:true});
+function grab(n){
+  const w=video.videoWidth, h=video.videoHeight, s=Math.min(w,h)*BOX;
+  pad.imageSmoothingQuality='medium';
+  pad.drawImage(video,(w-s)/2,(h-s)/2,s,s,0,0,n,n);
+  const d=pad.getImageData(0,0,n,n).data, g=new Float32Array(n*n);
+  for(let i=0;i<g.length;i++) g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
+  return g;
+}
+const meanDiff = (a,b)=>a.reduce((s,v,i)=>s+Math.abs(v-b[i]),0)/a.length;
+// Different = changed a little everywhere (big item), or a lot in a small part (small item).
+const unlike = (a,b)=>meanDiff(a,b)>DIFF || a.filter((v,i)=>Math.abs(v-b[i])>CELL_DIFF).length>=CELL_SHARE*a.length;
+
+function relearn(){ recent=[]; empty=prevEmpty=null; absorbed=noAuto=false; emptyAt=performance.now()+LEARN_MS; seenSince=goneSince=quietUntil=0; closeAsk(); }
+
+// Is something in the box? Compares the box with a remembered empty view.
+function watchBox(now){
+  const g=grab(32), mean=g.reduce((a,b)=>a+b,0)/g.length, view=g.map(v=>v-mean);   // minus the mean: ignores auto-exposure
+  const dt=now-lastLook; lastLook=now;
+  if(!empty){ if(now>=emptyAt){ empty=view.slice(); still=view; stillSince=now; } return; }
+  // A left-behind item that became part of the view was taken out again: go back to the view from before.
+  if(prevEmpty && unlike(view,empty) && !unlike(view,prevEmpty)){ empty=prevEmpty; prevEmpty=null; absorbed=false; }
+  const differs = unlike(view,empty);
+  if(differs && absorbed) noAuto=absorbed=false;   // something changed since the "None" item was absorbed
+  if(differs){ seenSince ||= now; goneSince=0; }
+  else {
+    goneSince ||= now;
+    if(now-goneSince>=EMPTY_MS){ seenSince=0; quietUntil=0; }
+    if(!seenSince) for(let i=0;i<view.length;i++) empty[i]+=(view[i]-empty[i])*Math.min(1,dt/BLEND_MS);
+  }
+  // Different, asked about, and not moving since: camera bumped, lights changed or left behind. Adopt it.
+  // Never before it was asked about, or an item put in during a quiet period would vanish unasked.
+  if(asking || meanDiff(view,still)>STILL_DIFF || unlike(view,still)){ asked=asking; still=view; stillSince=now; }
+  else if(differs && asked && now-stillSince>=STILL_MS){ prevEmpty=empty; empty=view.slice(); seenSince=quietUntil=0; absorbed=noAuto; }
+}
+
+// Variance of the Laplacian: sharp edges give a big number, a blurry picture a small one.
+function sharpness(){
+  const n=96, g=grab(n); let sum=0, sq=0;
+  for(let y=1;y<n-1;y++) for(let x=1;x<n-1;x++){ const i=y*n+x, l=4*g[i]-g[i-1]-g[i+1]-g[i-n]-g[i+n]; sum+=l; sq+=l*l; }
+  const c=(n-2)**2; return sq/c-(sum/c)**2;
+}
+
+// Always say what is happening, so nobody is left guessing.
+const camLive = ()=>video.srcObject?.active!==false;
+function showStatus(now){
+  const secs=(ms)=>Math.max(1,Math.ceil(ms/1000));
+  $('status').textContent =
+    asking ? `Your turn: pick a bin (${secs(askSince+ASK_TIMEOUT_MS-now)} s)` :
+    !camLive() ? 'The camera stopped. Click Start camera in Setup.' :
+    !empty ? 'Keep the box empty. Learning what it looks like...' :
+    !seenSince ? 'Show me an item' :
+    now<quietUntil ? 'Take it out, then show the next one' :
+    `Looking... I'll ask you in ${secs(seenSince+STUCK_MS-now)} s`;
+  // Only a hint: it never delays a decision or a question.
+  $('hint').textContent = seenSince && (asking || now>=quietUntil) && sharpness()<BLUR ? 'Too blurry. Move it back a little.' : '';
+}
+
+// Cut the box out of the middle of the camera frame, shrink it, ask the model. Returns [{className, probability}].
+async function classify(){
+  const t = tf.tidy(()=>{
+    const f=tf.browser.fromPixels(video), [h,w]=f.shape, s=Math.round(Math.min(h,w)*BOX);
+    const sq=f.slice([(h-s)>>1,(w-s)>>1,0],[s,s,3]).toFloat();
+    let x=tf.image.resizeBilinear(sq,[imgSize,imgSize],false,true).expandDims(0);   // true = same pixel maths as Python's TF
+    if(norm11) x=x.div(127.5).sub(1);
+    return model.predict(x).reshape([-1]);
+  });
+  const p=await t.data(); t.dispose();
+  return labels.map((n,i)=>({className:n, probability:p[i]}));
+}
+
+// One frame. A failing AI means "no guess": the box watcher, the questions and their timeout carry on.
+async function loop(){
+  let preds=[];
+  const live=camLive();   // a stopped camera keeps showing its last picture
+  try{ if(live && video.readyState>=2) preds=await classify(); }catch(e){ log('AI error: '+e.message); }
+  try{
+    const now=performance.now();
+    if(!live) seenSince=0; else if(video.readyState>=2) watchBox(now);
+    onPredictions(preds,now); showStatus(performance.now());   // a question may have just opened
+  }catch(e){ log('Camera error: '+e.message); }
+  requestAnimationFrame(loop);
+}
+
+async function loadModel(){
+  let url=$('modelUrl').value.trim();
+  store.set('ws.model',url);                       // empty = built-in model
+  if(!url) url='./model/';
+  if(!url.endsWith('/')) url+='/';
+  url=new URL(url,location.href).href;
+  log('Loading AI model...');
+  try{
+    await tf.ready();
+    const meta=await (await fetch(url+'metadata.json')).json();
+    const tm = meta.packageName==='@teachablemachine/image';
+    const m = tm ? await tf.loadLayersModel(url+'model.json') : await tf.loadGraphModel(url+'model.json');
+    labels=meta.labels; imgSize=meta.imageSize||224; norm11=tm; model=m; chip('cModel',true);
+    const names=labels;
+    const missing=BINS.filter(b=>!names.some(n=>binFor(n)===b)).map(b=>b.en);
+    log(missing.length ? 'Model loaded, but no class for: '+missing.join(', ') : 'Model loaded: '+names.join(', '));
+  }catch(e){ model=null; chip('cModel',false); log('Could not load the model. Check the link.'); console.error(e); }
+}
+
+// Keep the screen on during the demo. The lock drops when the tab is hidden, so take it again on return.
+async function keepAwake(){ try{ wakeLock = await navigator.wakeLock?.request('screen'); }catch(e){} }
+document.addEventListener('visibilitychange', ()=>{
+  if(!video || document.visibilityState!=='visible') return;
+  keepAwake();
+  recent=[]; cand=null; sureSince=0; if(seenSince) seenSince=performance.now();   // back from a hidden tab: old scores and waiting time don't count
+});
+
+// Open the chosen camera (or the default) into the video element.
+async function openCam(){
+  const get=(which)=>navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},...which}, audio:false});
+  const id=store.get('ws.cam','');
+  let stream = id ? await get({deviceId:{exact:id}}).catch(()=>null) : null;   // the remembered camera may be gone
+  stream ||= await get({facingMode:'environment'});   // back camera on phones
+  const track=stream.getVideoTracks()[0];
+  track.addEventListener?.('ended', ()=>{ if(video.srcObject===stream) camFailed(new Error('the camera was disconnected')); });
+  if(track.getCapabilities?.().focusMode?.includes('continuous')) track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});
+  video.srcObject=stream;
+  video.style.transform = track.getSettings().facingMode==='environment' ? '' : 'scaleX(-1)';   // mirror the preview only
+  await video.play();
+  const cams=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+  $('camPick').replaceChildren(...cams.map((c,i)=>new Option(c.label||'Camera '+(i+1), c.deviceId)));
+  $('camPick').value=track.getSettings().deviceId;
+  $('camPick').hidden=cams.length<2;
+  relearn();
+}
+
+// Stop whatever is left of the camera and bring the Start camera button back into view.
+function camFailed(e){
+  video.srcObject?.getTracks().forEach(t=>t.stop());
+  chip('cCam',false); $('setup').open=true;
+  log('Camera error: '+(e.message||e)+'. Click Start camera to try again.');
+}
+
+async function switchCam(){
+  const sel=$('camPick'); sel.disabled=true; sel.blur?.();   // a focused list would swallow the answer keys
+  store.set('ws.cam',sel.value);
+  video.srcObject.getTracks().forEach(t=>t.stop());
+  try{ await openCam(); }catch(e){ camFailed(e); }
+  sel.disabled=false;
+}
+
+async function startCam(){
+  if(!model) await loading;   // the page may still be fetching it
+  if(!model){ await loadModel(); if(!model) return; }
+  if(video){   // already running: only reopen a camera that has stopped (the loop is still going)
+    if(video.srcObject?.active===false){
+      try{ await openCam(); chip('cCam',true); $('setup').open=false; }catch(e){ camFailed(e); }
+    }
+    return;
+  }
+  video=document.createElement('video'); video.playsInline=true; video.muted=true;
+  try{
+    await openCam();
+    const box=Object.assign(document.createElement('div'),{className:'box'});
+    box.style.inset=(1-BOX)*50+'%';   // same region classify() cuts out
+    $('cam').replaceChildren(video,box); chip('cCam',true);
+    await keepAwake();
+    $('setup').open=false;
+    requestAnimationFrame(loop);
+  }catch(e){ camFailed(e); video=null; }
+}
+
+function onBtData(ev){
+  rxBuf += new TextDecoder().decode(ev.target.value);
+  let i;
+  while((i=rxBuf.indexOf('\n'))>=0){
+    const line=rxBuf.slice(0,i).trim(); rxBuf=rxBuf.slice(i+1);
+    const p=line.split(',');
+    if(p[0]!=='D' || p.length<4) continue;
+    const now=performance.now(), stale=now-lastLine>=STALE_MS; lastLine=now;
+    BINS.forEach((b,k)=>{
+      const key=b.key, mm=parseInt(p[k+1],10);
+      if(stale || (mm>0 && misses[key]>=3)) hist[key]=[];   // don't mix in readings from before a gap
+      if(!(mm>0)){ misses[key]++; return; }                  // -1 = no echo
+      misses[key]=0; hist[key]=[...hist[key],mm].slice(-3);
+      if(hist[key].length<3) return;                         // too few to rule out a one-off
+      const pct=pctOf(key,reading(key));
+      wasFull[key] = pct>=FULL_PCT;
+      if(pct>=FULL_PCT && !warned[key]){ warned[key]=true; speak(phrase().full(b)); }
+      if(pct<FULL_PCT-20) warned[key]=false;
+    });
+    renderBins();
+    clearTimeout(staleTimer); staleTimer=setTimeout(renderBins,STALE_MS+100);
+  }
+  if(rxBuf.length>200) rxBuf='';
+}
+
+// "Bins are empty now": each bin's current distance becomes its depth.
+function saveDepths(){
+  const saved=[], skipped=[];
+  for(const b of BINS){
+    const mm = ch && hist[b.key].length===3 ? reading(b.key) : null;   // fewer than 3 could be a one-off
+    if(mm==null){ skipped.push(b.en); continue; }
+    depth[b.key]=mm; wasFull[b.key]=warned[b.key]=false; saved.push(`${b.en} ${Math.round(mm/10)} cm`);
+  }
+  store.set('ws.depth',depth); renderBins();
+  log((saved.length?'Saved empty depth: '+saved.join(', ')+'.':'Nothing saved.') + (skipped.length?' Skipped, wait a few seconds: '+skipped.join(', ')+'.':''));
+}
+
+async function connectBt(){
+  if(!navigator.bluetooth){ log('This browser has no Bluetooth. Use Chrome.'); return; }
+  try{
+    const dev = await navigator.bluetooth.requestDevice({acceptAllDevices:true, optionalServices:[0xffe0]});
+    dev.addEventListener('gattserverdisconnected',()=>{ ch=null; chip('cBt',false); renderBins(); log('Bluetooth disconnected. Click Connect again.'); $('setup').open=true; });
+    const server = await dev.gatt.connect();
+    const svc = await server.getPrimaryService(0xffe0);
+    ch = await svc.getCharacteristic(0xffe1);
+    await ch.startNotifications();
+    rxBuf=''; lastLine=-STALE_MS;   // old readings are not current ones
+    ch.addEventListener('characteristicvaluechanged', onBtData);
+    chip('cBt',true); log('Connected to '+(dev.name||'the bin'));
+  }catch(e){ ch=null; chip('cBt',false); log('Bluetooth: '+e.message); }
+  renderBins();
+}
+
+$('loadBtn').addEventListener('click', loadModel);
+$('camBtn').addEventListener('click', startCam);
+$('btBtn').addEventListener('click', connectBt);
+$('lang').addEventListener('change', ()=>{ store.set('ws.lang',$('lang').value); $('lang').blur?.(); });   // or it swallows the answer keys
+$('askBtns').innerHTML = BINS.map(b=>`<button class="go" data-key="${b.key}">${b.en} <kbd>${b.lid}</kbd></button>`).join('');
+$('askBtns').addEventListener('click', (e)=>{ const k=e.target.closest('button')?.dataset.key; if(k) act(BINS.find(b=>b.key===k)); });
+$('askNo').addEventListener('click', none);
+document.addEventListener('keydown', (e)=>{
+  if(e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input,select,textarea')) return;
+  if(e.key===' '){
+    if(e.target.matches?.('button,summary')) return;   // Space already presses those
+    if(!asking) openAsk();
+  } else {
+    if(!asking) return;
+    const bin=BINS.find(b=>String(b.lid)===e.key);
+    if(bin) act(bin); else if(e.key==='0' || e.key==='Escape') none(); else return;
+  }
+  e.preventDefault();
+});
+// A mouse click must not leave a button focused, or Space would press it again. Keyboard users (detail 0) keep focus.
+document.addEventListener('click', (e)=>{ if(e.detail) e.target.closest?.('button,summary')?.blur(); });
+$('askMe').addEventListener('click', ()=>{ if(!asking) openAsk(); });   // works even if nothing was noticed
+$('camPick').addEventListener('change', switchCam);
+$('emptyView').addEventListener('click', ()=>{ if(video) relearn(); });
+$('depthBtn').addEventListener('click', saveDepths);
+document.querySelectorAll('[data-lid]').forEach(b=>b.addEventListener('click',()=>sendLid(b.dataset.lid)));
+$('resetBtn').addEventListener('click', ()=>{ counts={plastic:0,paper:0,food:0}; store.set('ws.counts',counts); renderBins(); });
+
+$('modelUrl').value = store.get('ws.model','');
+$('lang').value = store.get('ws.lang','en');
+if('speechSynthesis' in window) speechSynthesis.getVoices();   // warms up the voice list
+renderBins();
+const loading=loadModel();   // load the built-in model (or the saved override) right away
+}
+</script>
+</body>
+</html>
